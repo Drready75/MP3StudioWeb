@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Moteur FFmpeg copié depuis node_modules par scripts/copy-ffmpeg.mjs
+/public/ffmpeg/
+/public/notices/
+
+# Sorties de travail et outils locaux
+.tooling/
+release/
+*.log
+*.local
+.env.local
+.DS_Store
+Thumbs.db

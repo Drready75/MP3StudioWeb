@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if ! command -v node >/dev/null 2>&1; then
+    echo "pre-commit: Node.js introuvable, contrôle anti-fuite impossible." >&2
+    exit 1
+fi
+
+node "$ROOT/tools/check-no-leaks.mjs" --staged
+

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Hygiène du dépôt et cohérence de version
+        run: |
+          pnpm run hygiene
+          pnpm run check-version
+
+      - name: Types, tests unitaires et build PWA
+        run: pnpm run check
+
+      - name: Installer Chromium pour Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Recette navigateur E2E
+        run: pnpm run test:e2e
+
+      - name: Archiver le build PWA
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp3studio-web-dist
+          path: dist/
+          if-no-files-found: error
+
